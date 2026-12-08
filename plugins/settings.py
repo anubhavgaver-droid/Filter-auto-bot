@@ -48,6 +48,7 @@ EDITS = {
     "autodel_msg": ("text", "Send the message shown after a file is deleted."),
     "results_per_page": ("int", "Send results per page (3-15)."),
     "fuzzy_cutoff": ("int", "Send typo tolerance 0-100 (lower = more forgiving, default 70)."),
+    "getall_max": ("int", "Send the maximum files one 'Get All' can send (1-100)."),
 }
 for _n in (1, 2, 3):
     EDITS[f"v{_n}_api"] = ("str", "Send the shortener domain, e.g. <code>gplinks.in</code>. Send - to clear.")
@@ -180,8 +181,11 @@ async def m_autodel():
 
 async def m_search():
     text = (f"🔎 <b>Search</b>\nResults per page: <b>{cfg.get('results_per_page')}</b>\n"
-            f"Typo tolerance: <b>{cfg.get('fuzzy_cutoff')}</b>\nIMDb info: {onoff(cfg.get('imdb_on'))}")
-    rows = [tg("IMDb Info", "imdb_on", "search"), ed("📄 Results Per Page", "results_per_page", "search"),
+            f"Typo tolerance: <b>{cfg.get('fuzzy_cutoff')}</b>\nGet All max: <b>{cfg.get('getall_max')}</b>")
+    rows = [tg("IMDb Info", "imdb_on", "search"), tg("Filters (Quality/Language/Season)", "filters_on", "search"),
+            tg("Get All Files button", "getall_on", "search"),
+            ed("📦 Get All Max Files", "getall_max", "search"),
+            ed("📄 Results Per Page", "results_per_page", "search"),
             ed("🧠 Typo Tolerance", "fuzzy_cutoff", "search"), back()]
     return text, rows
 
@@ -321,7 +325,7 @@ async def apply(c, st, m):
         if not text.lstrip("-").isdigit():
             raise ValueError("Send a number.")
         v = int(text)
-        lo, hi = {"results_per_page": (3, 15), "fuzzy_cutoff": (0, 100)}.get(key, (0, 10**6))
+        lo, hi = {"results_per_page": (3, 15), "fuzzy_cutoff": (0, 100), "getall_max": (1, 100)}.get(key, (0, 10**6))
         if not lo <= v <= hi:
             raise ValueError(f"Send a number from {lo} to {hi}.")
         await cfg.put(key, v)

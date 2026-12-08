@@ -4,7 +4,7 @@ import config
 from database import settings as cfg
 from database.db import tokens
 from database.users import add_user, get_user, give_premium
-from helpers.delivery import deliver
+from helpers.delivery import deliver, deliver_batch
 from helpers.ui import btn, kb
 from helpers.utils import esc, human_time, now
 from helpers.verify import claim, finish, is_premium
@@ -47,6 +47,9 @@ async def start_cmd(c, m):
 
     if param.startswith("file_"):
         return await deliver(c, u.id, param[5:])
+
+    if param.startswith("batch_"):
+        return await deliver_batch(c, u.id, param[6:])
 
     if param.startswith("vt_"):
         t = param[3:]

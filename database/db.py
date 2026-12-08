@@ -13,6 +13,7 @@ deletes = db.deletes
 state = db.state
 stats = db.stats
 cfg_col = db.settings
+batches = db.batches
 
 
 async def init_indexes():
@@ -22,3 +23,4 @@ async def init_indexes():
     await state.create_index("at", expireAfterSeconds=900)
     await files.create_index("at")
     await deletes.create_index("at")
+    await batches.create_index("at", expireAfterSeconds=86400)

@@ -34,6 +34,9 @@ DEFAULTS = {
     "again_btn": True,
     # search
     "imdb_on": True,
+    "filters_on": True,          # quality / language / season filter buttons
+    "getall_on": True,           # "Get All Files" button
+    "getall_max": 30,            # max files sent by one Get All
     "results_per_page": 8,
     "fuzzy_cutoff": 70,
     "index_channels": [],

@@ -50,13 +50,13 @@ async def access(uid):
     return "premium", 0
 
 
-async def consume_free(uid):
+async def consume_free(uid, n=1):
     key = period_key(cfg.get("limit_period"))
     u = await get_user(uid)
     if u.get("used_key") != key:
-        await users.update_one({"_id": uid}, {"$set": {"used_key": key, "used": 1}}, upsert=True)
+        await users.update_one({"_id": uid}, {"$set": {"used_key": key, "used": n}}, upsert=True)
     else:
-        await users.update_one({"_id": uid}, {"$inc": {"used": 1}})
+        await users.update_one({"_id": uid}, {"$inc": {"used": n}})
 
 
 async def send_verify(client, uid, step, payload=""):
@@ -115,3 +115,6 @@ async def finish(client, tdoc):
     if payload.startswith("file_"):
         from helpers.delivery import deliver
         await deliver(client, uid, payload[5:])
+    elif payload.startswith("batch_"):
+        from helpers.delivery import deliver_batch
+        await deliver_batch(client, uid, payload[6:])

@@ -36,8 +36,10 @@ def page_markup(key, page):
     d = CACHE[key]
     per = cfg.get("results_per_page")
     pages = max(1, (len(d["r"]) + per - 1) // per)
-    rows = [[btn(_label(f), url=f"https://t.me/{config.BOT_USERNAME}?start=file_{f['_id']}")]
-            for f in d["r"][page * per:(page + 1) * per]]
+    rows = [
+        [btn(_label(f), url=f"https://t.me/{config.BOT_USERNAME}?start=file_{f['_id']}")]
+        for f in d["r"][page * per:(page + 1) * per]
+    ]
     nav = []
     if page > 0:
         nav.append(btn("⬅️ Prev", cb=f"pg:{key}:{page - 1}"))
@@ -85,15 +87,15 @@ async def on_text(c, m):
         cap += f"\n\n{head}"
         if info.get("poster"):
             try:
-                sent = await m.reply_photo(info["poster"], caption=cap, reply_markup=markup, quote=True)
+                sent = await m.reply_photo(info["poster"], caption=cap, reply_markup=markup)
             except Exception:
                 sent = None
         if not sent:
-            sent = await m.reply_text(cap, reply_markup=markup, quote=True)
+            sent = await m.reply_text(cap, reply_markup=markup)
     else:
-        sent = await m.reply_text(head, reply_markup=markup, quote=True)
+        sent = await m.reply_text(head, reply_markup=markup)
 
-    if cfg.get("autodel_on") and not private:
+    if sent and cfg.get("autodel_on") and not private:
         await schedule_delete(m.chat.id, [sent.id])
 
 

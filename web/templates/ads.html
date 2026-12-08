@@ -1,1 +1,65 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Verify</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<script src="https://libtl.com/sdk.js" data-zone="{{ZONE}}" data-sdk="show_{{ZONE}}"></script>
+<style>
+  :root { color-scheme: light dark; --bg:#ffffff; --fg:#1b1f23; --mut:#6b7280; --btn:#2a8f5b; --btnfg:#fff; }
+  @media (prefers-color-scheme: dark) { :root { --bg:#17212b; --fg:#f1f5f9; --mut:#94a3b8; --btn:#34a86b; } }
+  html, body { height:100%; margin:0; }
+  body { background:var(--tg-theme-bg-color, var(--bg)); color:var(--tg-theme-text-color, var(--fg));
+         font:16px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif;
+         display:flex; align-items:center; justify-content:center;
+         padding:env(safe-area-inset-top) 20px env(safe-area-inset-bottom); box-sizing:border-box; }
+  main { width:100%; max-width:360px; text-align:center; }
+  h1 { font-size:1.35rem; margin:0 0 .5rem; }
+  p { margin:0 0 1.5rem; color:var(--tg-theme-hint-color, var(--mut)); }
+  button { width:100%; padding:14px 16px; border:0; border-radius:12px; font:inherit; font-weight:600;
+           background:var(--tg-theme-button-color, var(--btn)); color:var(--tg-theme-button-text-color, var(--btnfg)); }
+  button:disabled { opacity:.55; }
+  button:focus-visible { outline:3px solid currentColor; outline-offset:2px; }
+  #st { min-height:1.5em; margin-top:1rem; color:var(--tg-theme-hint-color, var(--mut)); }
+</style>
+</head>
+<body>
+<main>
+  <h1>Watch a short ad to unlock your file</h1>
+  <p>It takes a few seconds. Stay on this page until it finishes.</p>
+  <button id="go" type="button">Watch ad</button>
+  <div id="st" role="status"></div>
+</main>
+<script>
+const tg = window.Telegram.WebApp; tg.ready(); tg.expand();
+const T = new URLSearchParams(location.search).get("t");
+const Z = "{{ZONE}}";
+const st = document.getElementById("st"), go = document.getElementById("go");
 
+async function api(path) {
+  const r = await fetch(path, { method: "POST", headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ t: T, initData: tg.initData }) });
+  return r.json();
+}
+
+go.onclick = async () => {
+  go.disabled = true; st.textContent = "Loading ad...";
+  try {
+    if (!Z || typeof window["show_" + Z] !== "function") throw new Error("Ads are not available right now.");
+    const s = await api("/api/start");
+    if (!s.ok) throw new Error(s.err || "Could not start.");
+    await window["show_" + Z]();
+    st.textContent = "Verifying...";
+    const d = await api("/api/done");
+    if (!d.ok) throw new Error(d.err || "Verification failed.");
+    st.textContent = "Verified. Go back to the chat.";
+    setTimeout(() => tg.close(), 1200);
+  } catch (e) {
+    st.textContent = (e && e.message) || "The ad did not finish. Try again.";
+    go.disabled = false;
+  }
+};
+</script>
+</body>
+</html>
